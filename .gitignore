@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+# Spotter data files: not published unless they say it is fine
+data/
+
