@@ -92,7 +92,6 @@ python src/make_report.py
 
 ## Approach
 
-<!-- Draft summary with the measured numbers; rewrite in your own words. -->
 
 - **Cleaning** (learned on training rows only):
   - 677 wrong prices (under 0.5x or over 2x the usual price per mile for the same truck type and distance band) are removed from the learning data only.

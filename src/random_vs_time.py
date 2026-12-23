@@ -1,9 +1,3 @@
-"""Stage 4: show why a random split gives scores that look too good.
-
-The same models are tested two ways:
-  - time split (our choice B): learn from earlier months, test on the next two
-  - random split: 3 folds of randomly mixed trips from Jan-Oct
-"""
 import numpy as np
 import pandas as pd
 
@@ -13,7 +7,6 @@ from evaluate import run_cv, scores
 
 MODELS = {
     "B3 per truck type + distance band": lambda tr, te: grouped_baseline(tr, te, ["equipment", "band"]),
-    # Adds the month: this can only help if the test month was seen in training
     "B3 + month": lambda tr, te: grouped_baseline(
         tr.assign(month=tr["date"].dt.month), te.assign(month=te["date"].dt.month),
         ["equipment", "band", "month"]),

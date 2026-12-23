@@ -1,7 +1,3 @@
-"""Stage 8: charts for the report (saved to report/figures/).
-
-Needs report/results_table.csv, so run src/models.py first.
-"""
 from pathlib import Path
 
 import matplotlib
@@ -37,7 +33,6 @@ def save(fig, name):
 
 data = load("data/train_test.csv")
 
-# 08. The three time-based folds (split B) plus the real task
 fig, ax = plt.subplots(figsize=(8, 3))
 rows = [(f"Fold {i + 1}", tr, te) for i, (tr, te) in enumerate(SPLITS["B_two_months"])]
 rows.append(("Final", list(range(1, 11)), [11, 12]))
@@ -53,7 +48,6 @@ ax.legend(handles=handles, frameon=False, loc="upper center", bbox_to_anchor=(0.
 ax.set_title("Time-based testing: learn from earlier months, test on the next two")
 save(fig, "08_split_diagram.png")
 
-# 09. Results table as a chart (MAE, all test rows)
 res = pd.read_csv("report/results_table.csv")
 fig, ax = plt.subplots(figsize=(8, 5))
 colors = [MAIN if s == "T2+R" else (INK2 if s == "B3" else GREY) for s in res["step"]]
@@ -66,7 +60,6 @@ ax.set_title("Each step changes one thing; T2+R (chosen) is best")
 ax.grid(axis="x", color="#e6e6e6")
 save(fig, "09_model_results.png")
 
-# 10. Random split vs time split
 rows = []
 for name, fn in MODELS.items():
     rows.append((name, run_cv(data, fn)[0].iloc[-1]["MAE"], random_cv(data, fn)))
@@ -85,7 +78,6 @@ ax.set_title("Random split flatters the month model; time split shows the truth"
 ax.grid(axis="x", color="#e6e6e6")
 save(fig, "10_random_vs_time.png")
 
-# 11. Chosen model: % error by test month (normal rows)
 _, preds = run_cv(data, chosen_fit_predict())
 p = preds[~preds["wrong_price"]]
 by_month = p.groupby(p["date"].dt.month).apply(

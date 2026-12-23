@@ -1,8 +1,3 @@
-"""Stage 5: where do the best models make mistakes?
-
-Breaks the time-split test errors down by month, distance, truck type,
-and checks "new city" trips by hiding some cities from training.
-"""
 import numpy as np
 import pandas as pd
 
@@ -25,8 +20,6 @@ def breakdown(preds, by):
 
 
 def new_city_test(data, fit_predict, n_cities=8, seed=0):
-    """Last fold (Jan-Aug -> Sep-Oct), but 8 random cities are removed from training.
-    Compare errors on test trips that touch those cities vs all other test trips."""
     cities = sorted(set(data["pickup"]) | set(data["delivery"]))
     hidden = list(np.random.default_rng(seed).choice(cities, n_cities, replace=False))
     month = data["date"].dt.month

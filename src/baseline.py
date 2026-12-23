@@ -1,8 +1,3 @@
-"""Stage 4: simple price-per-mile baselines.
-
-Each baseline learns a typical price per mile from the training months,
-then predicts: price = typical price per mile x distance.
-"""
 import numpy as np
 import pandas as pd
 
@@ -14,13 +9,10 @@ def rate_per_mile(df):
 
 
 def overall_baseline(train, test):
-    """One price per mile for every trip (median of training)."""
     return rate_per_mile(train).median() * test["distance"]
 
 
 def grouped_baseline(train, test, keys):
-    """Median price per mile for each group (e.g. truck type + distance band).
-    Groups not seen in training fall back to the overall median."""
     tr = train.assign(band=distance_band(train["distance"]), rpm=rate_per_mile(train))
     te = test.assign(band=distance_band(test["distance"]))
     table = tr.groupby(keys, observed=True)["rpm"].median().rename("typical")

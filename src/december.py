@@ -1,10 +1,3 @@
-"""Stage 6: December chart inputs.
-
-The December file has no coordinates and no market_index.
-  - Coordinates: each city always has the same coordinates in the data,
-    so we look them up from the labelled file (Lexington and Fort Wayne are both there).
-  - market_index: compared options are below (the agreed one is used in Stage 7).
-"""
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +8,6 @@ from final_model import train_and_predict
 
 
 def city_coordinates(*frames):
-    """One (lat, lon) per city, taken from pickup and delivery columns."""
     parts = []
     for f in frames:
         parts.append(f[["pickup", "pickup_lat", "pickup_lon"]].set_axis(["city", "lat", "lon"], axis=1))
@@ -34,7 +26,6 @@ def add_coordinates(df, coords):
 
 
 def market_index_options(dec, labelled, validation):
-    """Three ways to fill market_index for each December day."""
     daily_val = validation.groupby("date")["market_index"].mean()
     return {
         "A same-day average from validation.csv": dec["date"].map(daily_val),

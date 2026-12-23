@@ -1,9 +1,3 @@
-"""Build report/report.pdf from the charts and the measured numbers.
-
-Run after the other steps (it reads report/figures/, report/results_table.csv
-and scorer_results/candidate_december.png):  python src/make_report.py
-All numbers below were produced by the scripts in src/ (see README).
-"""
 import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -27,7 +21,7 @@ CAPTION = ParagraphStyle("Caption", parent=BODY, fontSize=8.5, textColor=INK2, a
 CELL = ParagraphStyle("Cell", parent=BODY, fontSize=8.5, leading=11, spaceAfter=0)
 
 story = []
-W = A4[0] - 4 * cm  # usable width
+W = A4[0] - 4 * cm
 
 
 def h(text):
@@ -64,7 +58,6 @@ def table(rows, widths, bold_row=None):
     story.append(Spacer(1, 8))
 
 
-# ---------------------------------------------------------------- title
 story.append(Paragraph("Freight Rate Prediction", styles["Title"]))
 story.append(Paragraph("Predicting truck load prices for November-December 2025", CAPTION))
 p("<b>Summary.</b> I predict <i>posted_rate</i> from distance, truck type, weight, city locations and "
@@ -74,7 +67,6 @@ p("<b>Summary.</b> I predict <i>posted_rate</i> from distance, truck type, weigh
   "without data-entry errors the miss is <b>$61 (2.55%)</b>. <i>quote_signal</i> was left out because it "
   "leaks the price.")
 
-# ---------------------------------------------------------------- 1. data
 h("1. The data")
 bullets([
     "48,000 labelled loads (Jan-Oct 2025) to learn from; 12,000 unlabelled loads (Nov-Dec 2025) to predict; "
@@ -89,7 +81,6 @@ figure("01_rate_vs_distance.png", "Figure 1. Price against distance (log scale).
 figure("04_rate_per_mile_by_band_equipment.png", "Figure 2. Median rate per mile by distance band and truck type.",
        W * 0.68)
 
-# ---------------------------------------------------------------- 2. cleaning
 h("2. Data problems and fixes")
 p("Every fill value and cut-off is learned from training rows only, and learned again inside each test fold, "
   "so the test months never leak into training.")
@@ -114,7 +105,6 @@ p("<b>quote_signal leaks the target.</b> On normal loads it equals the rate per 
 figure("06_quote_signal_corr_by_month.png", "Figure 4. Correlation of quote_signal with rate per mile, by month.",
        W * 0.68)
 
-# ---------------------------------------------------------------- 3. validation
 h("3. Validation and split approach")
 p("The final model learns from January-October and predicts November-December: months it has never seen. "
   "The tests copy this. Each of 3 folds learns from all earlier months and is tested on the next two months "
@@ -138,7 +128,6 @@ bullets([
 figure("10_random_vs_time.png", "Figure 6. The same models scored with a random split and with the time split.",
        W * 0.68)
 
-# ---------------------------------------------------------------- 4. baseline and models
 h("4. Baseline and models")
 p("<b>Baseline (B3):</b> median rate per mile for each truck type and distance band, times distance. "
   "MAE $159, RMSE $645, MAPE 6.9%; on normal rows MAE $106 and MAPE 4.6%. Every model must beat it.")
@@ -163,7 +152,6 @@ bullets([
 ])
 figure("09_model_results.png", "Figure 7. MAE of every model (dashed line = baseline).", W * 0.68)
 
-# ---------------------------------------------------------------- 5. error analysis
 h("5. Where the chosen model makes mistakes")
 table([
     ["Check", "Result (normal rows)"],
@@ -175,7 +163,6 @@ table([
 ], [W * 0.32, W * 0.68])
 figure("11_error_by_month.png", "Figure 8. Chosen model: MAPE by test month (normal rows).", W * 0.68)
 
-# ---------------------------------------------------------------- 6. December
 h("6. December chart")
 p("The December file has no coordinates and no market_index. Coordinates are looked up, because every city "
   "has one fixed location in the data. market_index is the average market_index of that day in "
@@ -195,7 +182,6 @@ bullets([
     "model shows no trend within the month.",
 ])
 
-# ---------------------------------------------------------------- 7. looking ahead
 h("7. Looking ahead")
 p("A behaviour check on made-up trips for Jan-Mar 2026 (no real prices, so this is not an accuracy test; "
   "market_index set to the Nov-Dec weekday average):")
@@ -209,7 +195,6 @@ bullets([
     "range.",
 ])
 
-# ---------------------------------------------------------------- 8. deliverables
 h("8. Deliverables and reproducibility")
 bullets([
     "validation_predictions.csv: 12,000 rows (load_id, predicted_rate), $207-$6,857, median $2,046.",

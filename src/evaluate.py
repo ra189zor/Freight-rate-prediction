@@ -1,24 +1,11 @@
-"""Stage 3: honest testing with time-based folds.
-
-Each fold learns from earlier months and is tested on the months right after,
-the same way the real task learns from Jan-Oct and predicts Nov-Dec.
-The cleaner is fitted again inside every fold on the training months only.
-Wrong prices are removed from the training months only; test months are kept
-as they are, because the real Nov-Dec data will contain wrong prices too.
-"""
 import numpy as np
 import pandas as pd
 
 from clean import Cleaner
 
-# Split options: each fold is (training months, test months)
 SPLITS = {
-    # A: 4 folds, test one month at a time (Jul, Aug, Sep, Oct)
     "A_one_month": [(list(range(1, m)), [m]) for m in [7, 8, 9, 10]],
-    # B (CHOSEN): 3 folds, test two months at a time, like predicting Nov-Dec.
-    # Main score: MAE. RMSE and MAPE are reported too.
     "B_two_months": [(list(range(1, m)), [m, m + 1]) for m in [5, 7, 9]],
-    # C: one single test on the last two months
     "C_single": [(list(range(1, 9)), [9, 10])],
 }
 
@@ -41,7 +28,6 @@ def scores(y, p):
 
 
 def make_folds(data, split="B_two_months"):
-    """Yield (fold name, raw training rows, raw test rows)."""
     month = data["date"].dt.month
     for train_months, test_months in SPLITS[split]:
         name = f"train {_names(train_months)} -> test {_names(test_months)}"
@@ -49,19 +35,14 @@ def make_folds(data, split="B_two_months"):
 
 
 def run_cv(data, fit_predict, split="B_two_months"):
-    """Run a model through every fold.
-
-    fit_predict(clean_train, clean_test) must return predicted prices for clean_test.
-    Returns a table with one row per fold plus the average, and all test predictions.
-    """
     rows, all_preds = [], []
     for name, train, test in make_folds(data, split):
-        cleaner = Cleaner().fit(train)              # learned from training months only
-        clean_train = cleaner.clean_training(train)  # wrong prices removed here only
-        clean_test = cleaner.transform(test)         # every test row kept
+        cleaner = Cleaner().fit(train)
+        clean_train = cleaner.clean_training(train)
+        clean_test = cleaner.transform(test)
         pred = np.asarray(fit_predict(clean_train, clean_test), float)
 
-        bad = cleaner.wrong_price_mask(test).to_numpy()  # for the "normal rows only" view
+        bad = cleaner.wrong_price_mask(test).to_numpy()
         s = scores(test["posted_rate"], pred)
         s_clean = scores(test["posted_rate"][~bad], pred[~bad])
         rows.append({"fold": name, **s, "MAE_normal_rows": s_clean["MAE"], "MAPE_normal_rows": s_clean["MAPE"]})
